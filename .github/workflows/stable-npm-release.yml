@@ -50,7 +50,7 @@ jobs:
           fi
 
       - name: Checkout immutable release tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag == 'HEAD' && github.sha || inputs.tag }}
           fetch-depth: 1

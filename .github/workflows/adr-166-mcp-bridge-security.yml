@@ -29,7 +29,7 @@ jobs:
     name: Static-source security lock
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -42,7 +42,7 @@ jobs:
     name: Runtime behavior — 401 + terminal gate + fail-closed
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -61,7 +61,7 @@ jobs:
     name: Compose default binds loopback + Mongo has auth
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Assert docker-compose binds ONLY to 127.0.0.1
         run: |
           set -euo pipefail
@@ -99,7 +99,7 @@ jobs:
     name: plugin-agent-federation bindHost default
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Assert bindHost defaults to 127.0.0.1
         run: |
           set -euo pipefail

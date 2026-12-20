@@ -22,6 +22,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/track-clones.mjs'
+      - 'scripts/__tests__/clone-tracker-workflow.test.mjs'
       - '.github/workflows/clone-tracker.yml'
 
 permissions:
@@ -49,10 +50,29 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Test workflow credential gate
+        run: node --test scripts/__tests__/clone-tracker-workflow.test.mjs
+
+      - name: Check traffic token
+        id: traffic
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: |
+          # Forks can opt in by configuring the token; manual runs still fail
+          # visibly if the token is missing or cannot access the upstream repos.
+          if [[ -n "$TRAFFIC_TOKEN" || "$GITHUB_REPOSITORY" == "ruvnet/ruflo" || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping fork clone tracker: configure TRAFFIC_TOKEN with access to all tracked repositories."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install root deps (for @ruvector/rvf binding)
+        if: steps.traffic.outputs.enabled == 'true'
         run: npm install --legacy-peer-deps --no-audit --no-fund --ignore-scripts
 
       - name: Run clone tracker
+        if: steps.traffic.outputs.enabled == 'true'
         env:
           # The traffic API needs push access, which the Actions GITHUB_TOKEN
           # lacks. TRAFFIC_TOKEN is a fine-grained PAT with Administration: read.
@@ -60,6 +80,7 @@ jobs:
         run: node scripts/track-clones.mjs
 
       - name: Show resulting artifacts
+        if: steps.traffic.outputs.enabled == 'true'
         run: |
           ls -la data/clone-data.* 2>/dev/null || echo "(no artifacts produced)"
           echo ""
@@ -67,6 +88,7 @@ jobs:
           cat data/clone-data.proof.json
 
       - name: Commit + push snapshot
+        if: steps.traffic.outputs.enabled == 'true'
         run: |
           git config user.name "ruflo-bot"
           git config user.email "ruflo-bot@users.noreply.github.com"
